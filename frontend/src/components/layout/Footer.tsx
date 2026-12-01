@@ -12,6 +12,9 @@ export default function Footer() {
           FootprintHub &middot; Use only on systems you are authorized to test.
         </p>
         <div className="flex items-center gap-4 text-xs font-medium text-zinc-500">
+          <Link to="/opt-out" className="hover:text-zinc-300 transition-colors">
+            Identity Opt-Out
+          </Link>
           <Link to="/terms" className="hover:text-zinc-300 transition-colors">
             Terms of use
           </Link>

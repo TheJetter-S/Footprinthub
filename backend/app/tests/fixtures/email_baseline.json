@@ -1,0 +1,753 @@
+{
+  "identifier_type": "email",
+  "email": "santhoshm1417@gmail.com",
+  "verified": false,
+  "ownership_gate_notice": "Verify ownership to run deep account discovery across 430 catalog platforms (13 enabled checks + licensed/verified plugins).",
+  "coverage": {
+    "total": 430,
+    "enabled": 13,
+    "unavailable": 417,
+    "by_method": {
+      "public_signal": {
+        "total": 6,
+        "enabled": 6,
+        "unavailable": 0
+      },
+      "api": {
+        "total": 7,
+        "enabled": 7,
+        "unavailable": 0
+      },
+      "licensed_provider": {
+        "total": 402,
+        "enabled": 0,
+        "unavailable": 402
+      },
+      "registration_check": {
+        "total": 15,
+        "enabled": 0,
+        "unavailable": 15
+      }
+    }
+  },
+  "social_connectors": {
+    "active": [
+      "GitHub Social Accounts API",
+      "Gravatar Verified Cross-Links",
+      "Keybase Verified Proofs"
+    ],
+    "optional_keys_for_direct_social": [
+      {
+        "env": "BRAVE_API_KEY / SERPAPI_KEY / BING_SEARCH_API_KEY",
+        "unlocks": "Indexed LinkedIn, Facebook, Instagram, X & YouTube links"
+      },
+      {
+        "env": "PEOPLE_DATA_API_KEY + PEOPLE_DATA_API_URL",
+        "unlocks": "Direct verified LinkedIn, Facebook, Instagram & Twitter enrichment"
+      },
+      {
+        "env": "OSINT_INDUSTRIES_API_KEY / EPIEOS_API_KEY",
+        "unlocks": "Multi-platform social account attribution (400+ platforms)"
+      }
+    ],
+    "dork_links": [
+      {
+        "platform": "LinkedIn",
+        "platform_id": "linkedin",
+        "query": "site:linkedin.com/in \"santhoshm1417@gmail.com\"",
+        "url": "https://www.google.com/search?q=site%3Alinkedin.com/in%20%22santhoshm1417%40gmail.com%22"
+      },
+      {
+        "platform": "Facebook",
+        "platform_id": "facebook",
+        "query": "site:facebook.com \"santhoshm1417@gmail.com\"",
+        "url": "https://www.google.com/search?q=site%3Afacebook.com%20%22santhoshm1417%40gmail.com%22"
+      },
+      {
+        "platform": "Instagram",
+        "platform_id": "instagram",
+        "query": "site:instagram.com \"santhoshm1417@gmail.com\"",
+        "url": "https://www.google.com/search?q=site%3Ainstagram.com%20%22santhoshm1417%40gmail.com%22"
+      },
+      {
+        "platform": "X (Twitter)",
+        "platform_id": "x_twitter",
+        "query": "(site:x.com OR site:twitter.com) \"santhoshm1417@gmail.com\"",
+        "url": "https://www.google.com/search?q=%28site%3Ax.com%20OR%20site%3Atwitter.com%29%20%22santhoshm1417%40gmail.com%22"
+      },
+      {
+        "platform": "Social & Public Web",
+        "platform_id": "google",
+        "query": "\"santhoshm1417@gmail.com\"",
+        "url": "https://www.google.com/search?q=%22santhoshm1417%40gmail.com%22"
+      }
+    ]
+  },
+  "discovery_summary": {
+    "total_platforms": 430,
+    "checked_count": 8,
+    "found_count": 3,
+    "unavailable_count": 421,
+    "unknown_count": 0,
+    "rate_limited_count": 0,
+    "error_count": 0,
+    "summary_line": "Checked 430 catalog platforms (8 active checks), 3 found, 421 unavailable."
+  },
+  "notice": "Matches are leads, not proof of identity. Public accounts sharing a handle or email may belong to unrelated individuals.",
+  "mail_provider": {
+    "domain": "gmail.com",
+    "mx_valid": true,
+    "mx_hosts": [
+      "gmail-smtp-in.l.google.com",
+      "alt1.gmail-smtp-in.l.google.com",
+      "alt2.gmail-smtp-in.l.google.com",
+      "alt3.gmail-smtp-in.l.google.com",
+      "alt4.gmail-smtp-in.l.google.com"
+    ],
+    "provider_name": "Google Workspace / Gmail"
+  },
+  "mail_metadata": {
+    "email": "santhoshm1417@gmail.com",
+    "syntax_valid": true,
+    "domain": "gmail.com",
+    "mx_valid": true,
+    "mx_hosts": [
+      "gmail-smtp-in.l.google.com",
+      "alt1.gmail-smtp-in.l.google.com",
+      "alt2.gmail-smtp-in.l.google.com",
+      "alt3.gmail-smtp-in.l.google.com",
+      "alt4.gmail-smtp-in.l.google.com"
+    ],
+    "provider_name": "Google Workspace / Gmail",
+    "spf": {
+      "present": true,
+      "record": "v=spf1 redirect=_spf.google.com",
+      "policy": null
+    },
+    "dmarc": {
+      "present": true,
+      "record": "v=DMARC1; p=none; sp=quarantine; rua=mailto:mailauth-reports@google.com",
+      "policy": "none",
+      "subdomain_policy": "quarantine"
+    },
+    "whois": {
+      "registrar": "MarkMonitor Inc.",
+      "creation_date": "1995-08-13 04:00:00+00:00",
+      "expiration_date": "2027-08-12 04:00:00+00:00",
+      "org": null,
+      "country": "US"
+    }
+  },
+  "summary": {
+    "total_found": 3,
+    "profile_pictures_count": 1,
+    "banners_count": 0,
+    "usernames_count": 3,
+    "names_count": 1,
+    "emails_count": 1,
+    "locations_count": 0,
+    "phone_numbers_count": 0,
+    "social_accounts_count": 3,
+    "linked_accounts_count": 3,
+    "breach_count": 0,
+    "sources_checked": 15,
+    "first_seen": "2024-02-14",
+    "last_seen": "2026-09-26",
+    "profile_pictures": [
+      "https://avatars.githubusercontent.com/u/160041554?v=4"
+    ],
+    "profile_picture_gallery": [
+      {
+        "url": "https://avatars.githubusercontent.com/u/160041554?v=4",
+        "signature": "c54841280b8f4a2f",
+        "perceptual_hash": null,
+        "platform": "GitHub",
+        "username": "TheJetter-S",
+        "profile_url": "https://github.com/TheJetter-S",
+        "source": "GitHub Public API",
+        "source_url": "https://api.github.com/users/TheJetter-S",
+        "collected_at": "2026-12-01T05:12:59Z"
+      }
+    ],
+    "banners": [],
+    "names": [
+      "Santhosh M"
+    ],
+    "name_records": [
+      {
+        "name": "Santhosh M",
+        "platform": "GitHub",
+        "profile_url": "https://github.com/TheJetter-S",
+        "source": "GitHub Public API"
+      }
+    ],
+    "usernames": [
+      "TheJetter-S",
+      "santhoshmanivasagan",
+      "santhoshm1417"
+    ],
+    "username_records": [
+      {
+        "username": "TheJetter-S",
+        "platform": "GitHub",
+        "profile_url": "https://github.com/TheJetter-S",
+        "source": "GitHub Public API",
+        "match_type": "explicit_public_email"
+      },
+      {
+        "username": "santhoshmanivasagan",
+        "platform": "LinkedIn",
+        "profile_url": "https://www.linkedin.com/in/santhoshmanivasagan",
+        "source": "GitHub Profile (@TheJetter-S)",
+        "match_type": "explicit_public_email"
+      },
+      {
+        "username": "santhoshm1417",
+        "platform": "HackerRank",
+        "profile_url": "https://www.hackerrank.com/profile/santhoshm1417",
+        "source": "WhatsMyName derived handle 'santhoshm1417'",
+        "match_type": "derived_username_lead"
+      }
+    ],
+    "locations": [],
+    "location_records": [],
+    "connected_emails": [
+      {
+        "email": "santhoshm1417@gmail.com",
+        "category": "submitted_email",
+        "source": "Submitted Address"
+      }
+    ],
+    "phone_numbers": [],
+    "exposed_data_types": [],
+    "password_strength": {},
+    "xposedornot_risk": {}
+  },
+  "profiles": [
+    {
+      "platform_id": "github",
+      "platform": "GitHub",
+      "platform_name": "GitHub",
+      "platform_category": "dev",
+      "category": "dev",
+      "icon": "github",
+      "username": "TheJetter-S",
+      "display_name": "Santhosh M",
+      "email": "santhoshm1417@gmail.com",
+      "phone": null,
+      "profile_url": "https://github.com/TheJetter-S",
+      "avatar_url": "https://avatars.githubusercontent.com/u/160041554?v=4",
+      "banner_url": null,
+      "bio": null,
+      "location": null,
+      "followers": 56,
+      "joined_at": "2024-02-14T15:19:35Z",
+      "created_at": "2024-02-14T15:19:35Z",
+      "last_active_at": "2026-09-26T10:08:52Z",
+      "last_active": "2026-09-26T10:08:52Z",
+      "source": "GitHub Public API",
+      "source_url": "https://api.github.com/users/TheJetter-S",
+      "match_type": "explicit_public_email",
+      "confidence": 85,
+      "confidence_level": "High",
+      "verified": true,
+      "evidence": [
+        "Public git commit author-email matched santhoshm1417@gmail.com"
+      ],
+      "signals": [
+        "Public git commit author-email matched santhoshm1417@gmail.com"
+      ],
+      "collected_at": "2026-12-01T05:12:59Z",
+      "additional_fields": {
+        "_redacted_count": 6,
+        "_locked": true
+      },
+      "raw_fields": {
+        "_redacted_count": 6,
+        "_locked": true
+      },
+      "fields_locked": true
+    },
+    {
+      "platform_id": "linkedin",
+      "platform": "LinkedIn",
+      "platform_name": "LinkedIn",
+      "platform_category": "social",
+      "category": "social",
+      "icon": "linkedin",
+      "username": "santhoshmanivasagan",
+      "display_name": null,
+      "email": "santhoshm1417@gmail.com",
+      "phone": null,
+      "profile_url": "https://www.linkedin.com/in/santhoshmanivasagan",
+      "avatar_url": null,
+      "banner_url": null,
+      "bio": null,
+      "location": null,
+      "followers": null,
+      "joined_at": null,
+      "created_at": null,
+      "last_active_at": null,
+      "last_active": null,
+      "source": "GitHub Profile (@TheJetter-S)",
+      "source_url": "https://github.com/TheJetter-S",
+      "match_type": "explicit_public_email",
+      "confidence": 85,
+      "confidence_level": "High",
+      "verified": true,
+      "evidence": [
+        "Linked directly from GitHub profile @TheJetter-S (https://www.linkedin.com/in/santhoshmanivasagan)"
+      ],
+      "signals": [
+        "Linked directly from GitHub profile @TheJetter-S (https://www.linkedin.com/in/santhoshmanivasagan)"
+      ],
+      "collected_at": "2026-12-01T05:12:59Z",
+      "additional_fields": {},
+      "raw_fields": {},
+      "fields_locked": false
+    },
+    {
+      "platform": "HackerRank",
+      "platform_category": "Tech",
+      "username": "santhoshm1417",
+      "display_name": null,
+      "email": null,
+      "phone": null,
+      "profile_url": "https://www.hackerrank.com/profile/santhoshm1417",
+      "avatar_url": null,
+      "banner_url": null,
+      "bio": null,
+      "location": null,
+      "website": null,
+      "followers": null,
+      "following": null,
+      "joined_at": null,
+      "last_active_at": null,
+      "source": "WhatsMyName derived handle 'santhoshm1417'",
+      "source_url": "https://www.hackerrank.com/profile/santhoshm1417",
+      "match_type": "derived_username_lead",
+      "confidence": 20,
+      "evidence": [
+        "Public URL resolved for email prefix 'santhoshm1417' (requires manual verification)"
+      ],
+      "collected_at": "2026-12-01T05:12:59Z",
+      "additional_fields": {},
+      "confidence_level": "Low"
+    }
+  ],
+  "correlations": [
+    {
+      "platform": "GitHub",
+      "username": "TheJetter-S",
+      "profile_url": "https://github.com/TheJetter-S",
+      "match_type": "explicit_public_email",
+      "confidence": 85,
+      "confidence_level": "High",
+      "evidence": [
+        "Public git commit author-email matched santhoshm1417@gmail.com"
+      ],
+      "source_url": "https://api.github.com/users/TheJetter-S",
+      "reason": "Explicit public email match (santhoshm1417@gmail.com)",
+      "alternative_explanations": "Even when an email appears in public metadata or commit history, mail forwarding, team-shared addresses, or outdated profiles should be ruled out manually."
+    },
+    {
+      "platform": "LinkedIn",
+      "username": "santhoshmanivasagan",
+      "profile_url": "https://www.linkedin.com/in/santhoshmanivasagan",
+      "match_type": "explicit_public_email",
+      "confidence": 85,
+      "confidence_level": "High",
+      "evidence": [
+        "Linked directly from GitHub profile @TheJetter-S (https://www.linkedin.com/in/santhoshmanivasagan)"
+      ],
+      "source_url": "https://github.com/TheJetter-S",
+      "reason": "Explicit public email match (santhoshm1417@gmail.com)",
+      "alternative_explanations": "Even when an email appears in public metadata or commit history, mail forwarding, team-shared addresses, or outdated profiles should be ruled out manually."
+    },
+    {
+      "platform": "HackerRank",
+      "username": "santhoshm1417",
+      "profile_url": "https://www.hackerrank.com/profile/santhoshm1417",
+      "match_type": "derived_username_lead",
+      "confidence": 20,
+      "confidence_level": "Low",
+      "evidence": [
+        "Public URL resolved for email prefix 'santhoshm1417' (requires manual verification)"
+      ],
+      "source_url": "https://www.hackerrank.com/profile/santhoshm1417",
+      "reason": "Matching candidate username only (requires corroboration)",
+      "alternative_explanations": "Shared usernames derived from an email prefix or identical display names frequently belong to different individuals with similar names or handles."
+    }
+  ],
+  "source_statuses": [
+    {
+      "source": "Email DNS/MX/SPF/DMARC/WHOIS",
+      "status": "found",
+      "detail": "Google Workspace / Gmail"
+    },
+    {
+      "source": "Social Search API (Brave/SerpAPI/Bing)",
+      "status": "unavailable",
+      "detail": "Provider not configured / disabled by default",
+      "method": "api"
+    },
+    {
+      "source": "People Data / Social Enrichment API",
+      "status": "unavailable",
+      "detail": "Provider not configured / disabled by default",
+      "method": "licensed_provider"
+    },
+    {
+      "source": "OSINT Industries",
+      "status": "unavailable",
+      "detail": "Provider not configured / disabled by default",
+      "method": "licensed_provider"
+    },
+    {
+      "source": "Epieos",
+      "status": "unavailable",
+      "detail": "Provider not configured / disabled by default",
+      "method": "licensed_provider"
+    },
+    {
+      "source": "Hunter.io",
+      "status": "unavailable",
+      "detail": "Provider not configured / disabled by default",
+      "method": "licensed_provider"
+    },
+    {
+      "source": "Registration Check Plugins",
+      "status": "unavailable",
+      "detail": "Provider not configured / disabled by default",
+      "method": "registration_check"
+    },
+    {
+      "source": "Gravatar",
+      "status": "not_found",
+      "detail": "No public Gravatar profile",
+      "method": "public_signal"
+    },
+    {
+      "source": "GitHub",
+      "status": "found",
+      "detail": "2 hit(s)",
+      "method": "api"
+    },
+    {
+      "source": "GitLab",
+      "status": "unavailable",
+      "detail": "GitLab HTTP 403 (auth required)",
+      "method": "api"
+    },
+    {
+      "source": "OpenPGP Keyserver",
+      "status": "not_found",
+      "detail": "No public PGP key",
+      "method": "public_signal"
+    },
+    {
+      "source": "Duolingo",
+      "status": "not_found",
+      "detail": "0 hit(s)",
+      "method": "public_signal"
+    },
+    {
+      "source": "XposedOrNot",
+      "status": "not_found",
+      "detail": "XposedOrNot API"
+    },
+    {
+      "source": "HackMyIP",
+      "status": "not_found",
+      "detail": "HackMyIP API"
+    },
+    {
+      "source": "HaveIBeenPwned v3",
+      "status": "unavailable",
+      "detail": "HIBP_API_KEY not configured (skipped; free XposedOrNot & HackMyIP active)"
+    }
+  ],
+  "unsupported_platforms": [
+    {
+      "platform": "Spotify",
+      "category": "Entertainment",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "YouTube",
+      "category": "Social Media",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Instagram",
+      "category": "Social Media",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "X",
+      "category": "Social Media",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Pinterest",
+      "category": "Social Media",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Twitch",
+      "category": "Streaming",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Steam",
+      "category": "Gaming",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Discord",
+      "category": "Messaging",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Microsoft",
+      "category": "Cloud & Identity",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Adobe",
+      "category": "Productivity",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Dropbox",
+      "category": "Cloud Storage",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Zoom",
+      "category": "Communications",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Canva",
+      "category": "Design",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Figma",
+      "category": "Design",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Asana",
+      "category": "Productivity",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Coursera",
+      "category": "Education",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Etsy",
+      "category": "E-Commerce",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Quizizz",
+      "category": "Education",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "AJIO",
+      "category": "E-Commerce",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    },
+    {
+      "platform": "Zapier",
+      "category": "Automation",
+      "status": "unavailable",
+      "reason": "Requires configured licensed provider or opt-in non-notifying verified plugin"
+    }
+  ],
+  "breach_summary": {
+    "total_breaches": 0,
+    "services": [],
+    "provider_status": "XposedOrNot API | HackMyIP API | HIBP_API_KEY not configured (skipped; free XposedOrNot & HackMyIP active)",
+    "provider_statuses": [
+      {
+        "source": "XposedOrNot",
+        "state": "no_match",
+        "detail": "XposedOrNot API"
+      },
+      {
+        "source": "HackMyIP",
+        "state": "no_match",
+        "detail": "HackMyIP API"
+      },
+      {
+        "source": "HaveIBeenPwned v3",
+        "state": "unavailable",
+        "detail": "HIBP_API_KEY not configured (skipped; free XposedOrNot & HackMyIP active)"
+      }
+    ],
+    "password_strength": {},
+    "xposedornot_risk": {},
+    "pastes": {
+      "cnt": 0,
+      "domain": "",
+      "tmpstmp": ""
+    }
+  },
+  "linked_accounts": [
+    {
+      "platform_id": "github",
+      "platform": "GitHub",
+      "platform_name": "GitHub",
+      "platform_category": "dev",
+      "category": "dev",
+      "icon": "github",
+      "username": "TheJetter-S",
+      "display_name": "Santhosh M",
+      "email": "santhoshm1417@gmail.com",
+      "phone": null,
+      "profile_url": "https://github.com/TheJetter-S",
+      "avatar_url": "https://avatars.githubusercontent.com/u/160041554?v=4",
+      "banner_url": null,
+      "bio": null,
+      "location": null,
+      "followers": 56,
+      "joined_at": "2024-02-14T15:19:35Z",
+      "created_at": "2024-02-14T15:19:35Z",
+      "last_active_at": "2026-09-26T10:08:52Z",
+      "last_active": "2026-09-26T10:08:52Z",
+      "source": "GitHub Public API",
+      "source_url": "https://api.github.com/users/TheJetter-S",
+      "match_type": "explicit_public_email",
+      "confidence": 85,
+      "confidence_level": "High",
+      "verified": true,
+      "evidence": [
+        "Public git commit author-email matched santhoshm1417@gmail.com"
+      ],
+      "signals": [
+        "Public git commit author-email matched santhoshm1417@gmail.com"
+      ],
+      "collected_at": "2026-12-01T05:12:59Z",
+      "additional_fields": {
+        "_redacted_count": 6,
+        "_locked": true
+      },
+      "raw_fields": {
+        "_redacted_count": 6,
+        "_locked": true
+      },
+      "fields_locked": true,
+      "url": "https://github.com/TheJetter-S",
+      "joined_date": "2024-02-14T15:19:35Z"
+    },
+    {
+      "platform_id": "linkedin",
+      "platform": "LinkedIn",
+      "platform_name": "LinkedIn",
+      "platform_category": "social",
+      "category": "social",
+      "icon": "linkedin",
+      "username": "santhoshmanivasagan",
+      "display_name": null,
+      "email": "santhoshm1417@gmail.com",
+      "phone": null,
+      "profile_url": "https://www.linkedin.com/in/santhoshmanivasagan",
+      "avatar_url": null,
+      "banner_url": null,
+      "bio": null,
+      "location": null,
+      "followers": null,
+      "joined_at": null,
+      "created_at": null,
+      "last_active_at": null,
+      "last_active": null,
+      "source": "GitHub Profile (@TheJetter-S)",
+      "source_url": "https://github.com/TheJetter-S",
+      "match_type": "explicit_public_email",
+      "confidence": 85,
+      "confidence_level": "High",
+      "verified": true,
+      "evidence": [
+        "Linked directly from GitHub profile @TheJetter-S (https://www.linkedin.com/in/santhoshmanivasagan)"
+      ],
+      "signals": [
+        "Linked directly from GitHub profile @TheJetter-S (https://www.linkedin.com/in/santhoshmanivasagan)"
+      ],
+      "collected_at": "2026-12-01T05:12:59Z",
+      "additional_fields": {},
+      "raw_fields": {},
+      "fields_locked": false,
+      "url": "https://www.linkedin.com/in/santhoshmanivasagan",
+      "joined_date": null
+    },
+    {
+      "platform": "HackerRank",
+      "platform_category": "Tech",
+      "username": "santhoshm1417",
+      "display_name": null,
+      "email": null,
+      "phone": null,
+      "profile_url": "https://www.hackerrank.com/profile/santhoshm1417",
+      "avatar_url": null,
+      "banner_url": null,
+      "bio": null,
+      "location": null,
+      "website": null,
+      "followers": null,
+      "following": null,
+      "joined_at": null,
+      "last_active_at": null,
+      "source": "WhatsMyName derived handle 'santhoshm1417'",
+      "source_url": "https://www.hackerrank.com/profile/santhoshm1417",
+      "match_type": "derived_username_lead",
+      "confidence": 20,
+      "evidence": [
+        "Public URL resolved for email prefix 'santhoshm1417' (requires manual verification)"
+      ],
+      "collected_at": "2026-12-01T05:12:59Z",
+      "additional_fields": {},
+      "confidence_level": "Low",
+      "url": "https://www.hackerrank.com/profile/santhoshm1417",
+      "joined_date": null,
+      "last_active": null,
+      "raw_fields": {}
+    }
+  ],
+  "gravatar": null,
+  "recommendations": [
+    "Rotate passwords on any service appearing in historical breach results.",
+    "Enable authenticator-app or hardware-key (FIDO2/Passkey) MFA everywhere supported.",
+    "Remove personal emails from public Git commits and developer/PGP profiles where privacy is desired."
+  ],
+  "risk": {
+    "score": 2,
+    "level": "low",
+    "grade": "A",
+    "summary": "Low security exposure. Standard hardening measures in place."
+  }
+}

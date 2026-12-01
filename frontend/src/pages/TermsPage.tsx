@@ -67,11 +67,16 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-surface-100">5. Data Handling</h2>
+            <h2 className="text-lg font-semibold text-surface-100">5. Data Handling &amp; Identity Exposure Privacy</h2>
             <p>
-              Scan results are stored encrypted and are accessible only to the authenticated user
-              who initiated the scan. API keys provided by users are encrypted at rest. We do not
-              sell or share scan data with third parties.
+              Domain scan results are accessible only to the authenticated user who initiated the scan.
+              For Identity Exposure searches, results are ephemeral by default and are not written to the
+              database unless you explicitly enable &quot;Save results&quot;. Audit logs and search history store
+              only cryptographic identifier hashes, type, result count, purpose, and timestamp. Every match is a
+              <strong> lead, not proof of identity</strong>. Anyone may permanently block an email address using our{' '}
+              <Link to="/opt-out" className="text-indigo-400 hover:underline">
+                Identity Opt-Out Registry
+              </Link>.
             </p>
           </section>
 

@@ -35,6 +35,8 @@ dist/
 frontend/dist/
 build/
 *.tsbuildinfo
+backend/.cache/
+backend/app/data/cache/
 
 # Docker Desktop WSL artifacts
 DockerDesktopWSL/

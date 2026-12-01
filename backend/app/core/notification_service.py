@@ -146,8 +146,8 @@ class NotificationService:
         Send plain-text or HTML notification email via SMTP.
         Falls back safely if SMTP host is unconfigured.
         """
-        smtp_host = getattr(settings, "SMTP_HOST", None) or "localhost"
-        smtp_port = getattr(settings, "SMTP_PORT", 587)
+        smtp_host = getattr(settings, "SMTP_HOST", None) or ""
+        smtp_port = int(getattr(settings, "SMTP_PORT", 587) or 587)
         smtp_user = getattr(settings, "SMTP_USER", None)
         smtp_pass = getattr(settings, "SMTP_PASSWORD", None)
         from_email = getattr(settings, "EMAILS_FROM", "alerts@footprinthub.com")
@@ -172,12 +172,20 @@ class NotificationService:
             }
 
         try:
-            with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
-                server.starttls()
-                if smtp_user and smtp_pass:
-                    server.login(smtp_user, smtp_pass)
-                server.send_message(msg)
-            return {"success": True, "channel": "smtp", "recipient": to_email}
+            if smtp_port == 465:
+                with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=10) as server:
+                    if smtp_user and smtp_pass:
+                        server.login(smtp_user, smtp_pass)
+                    server.send_message(msg)
+            else:
+                with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
+                    server.ehlo()
+                    server.starttls()
+                    server.ehlo()
+                    if smtp_user and smtp_pass:
+                        server.login(smtp_user, smtp_pass)
+                    server.send_message(msg)
+            return {"success": True, "channel": "smtp", "simulated": False, "recipient": to_email}
         except Exception as ex:
             return {"success": False, "channel": "smtp", "error": str(ex)}
 

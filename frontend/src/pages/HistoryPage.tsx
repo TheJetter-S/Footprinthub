@@ -15,16 +15,25 @@ import {
   XCircle,
   AlertTriangle,
 } from 'lucide-react'
-import { scansApi, ScanResponse } from '../api/client'
+import { scansApi, identityApi, ScanResponse, IdentityHistoryEntry } from '../api/client'
 
 export default function HistoryPage() {
   const [scans, setScans] = useState<ScanResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
+  const [idHistory, setIdHistory] = useState<IdentityHistoryEntry[]>([])
+  const [idHistoryEnabled, setIdHistoryEnabled] = useState(true)
 
   useEffect(() => {
     loadScans()
+    identityApi
+      .getHistory()
+      .then((res) => {
+        setIdHistory(res.items || [])
+        setIdHistoryEnabled(res.history_enabled)
+      })
+      .catch(() => {})
   }, [page])
 
   const loadScans = async () => {
@@ -178,6 +187,79 @@ export default function HistoryPage() {
           ))}
         </div>
       )}
+
+      {/* Privacy-Preserving Identity Search History */}
+      <div className="mt-12 border-t border-zinc-800/80 pt-8 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-surface-100">Identity Search History</h2>
+            <p className="text-xs text-surface-500">
+              Stores only identifier hashes, type, result count, and timestamp unless &quot;Save results&quot; was enabled.
+            </p>
+          </div>
+          <div className="flex items-center gap-3 text-xs">
+            <label className="flex items-center gap-2 text-surface-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={idHistoryEnabled}
+                onChange={async (e) => {
+                  const nextVal = e.target.checked
+                  const res = await identityApi.setHistoryPreference(nextVal)
+                  setIdHistoryEnabled(res.history_enabled)
+                }}
+              />
+              <span>Record history</span>
+            </label>
+            <button
+              type="button"
+              onClick={async () => {
+                await identityApi.clearHistory()
+                setIdHistory([])
+              }}
+              className="px-3 py-1.5 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10"
+            >
+              Clear all
+            </button>
+          </div>
+        </div>
+
+        {idHistory.length === 0 ? (
+          <div className="glass-card p-6 text-center text-xs text-surface-500">
+            No identity search history recorded.
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {idHistory.map((item) => (
+              <div
+                key={item.id}
+                className="glass-card px-4 py-3 flex items-center justify-between text-xs"
+              >
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="uppercase font-semibold text-indigo-400">{item.identifier_type}</span>
+                    <span className="font-mono text-surface-400">sha256:{item.query_hash.slice(0, 16)}...</span>
+                  </div>
+                  <div className="text-surface-500">
+                    {item.result_count} leads &middot;{' '}
+                    {item.created_at ? new Date(item.created_at).toLocaleString() : ''}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await identityApi.deleteHistoryItem(item.id)
+                    setIdHistory((prev) => prev.filter((x) => x.id !== item.id))
+                  }}
+                  className="p-1.5 rounded text-surface-500 hover:text-red-400"
+                  title="Delete history entry"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

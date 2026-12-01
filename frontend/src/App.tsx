@@ -5,8 +5,10 @@ import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import DashboardPage from './pages/DashboardPage'
+import IdentityResultsView from './pages/IdentityResultsView'
 import HistoryPage from './pages/HistoryPage'
 import TermsPage from './pages/TermsPage'
+import OptOutPage from './pages/OptOutPage'
 import Footer from './components/layout/Footer'
 
 function App() {
@@ -74,12 +76,19 @@ function App() {
             }
           />
           <Route
+            path="/identity"
+            element={
+              token ? <IdentityResultsView /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
             path="/history"
             element={
               token ? <HistoryPage /> : <Navigate to="/login" replace />
             }
           />
           <Route path="/terms" element={<TermsPage />} />
+          <Route path="/opt-out" element={<OptOutPage />} />
         </Routes>
       </main>
       <Footer />

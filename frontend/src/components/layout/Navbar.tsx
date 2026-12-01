@@ -50,6 +50,14 @@ export default function Navbar({
               Scans
             </Link>
             <Link
+              to="/identity"
+              className={`transition-colors ${
+                isActive('/identity') ? 'text-zinc-50 font-semibold' : 'text-zinc-400 hover:text-zinc-50'
+              }`}
+            >
+              Identity
+            </Link>
+            <Link
               to="/history"
               className={`transition-colors ${
                 isActive('/history') ? 'text-zinc-50 font-semibold' : 'text-zinc-400 hover:text-zinc-50'
@@ -121,6 +129,13 @@ export default function Navbar({
             className="block py-2 text-sm text-zinc-300 hover:text-white"
           >
             Scans
+          </Link>
+          <Link
+            to="/identity"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block py-2 text-sm text-zinc-300 hover:text-white"
+          >
+            Identity
           </Link>
           <Link
             to="/history"

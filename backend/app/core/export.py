@@ -5,6 +5,7 @@
 # =============================================================================
 
 import csv
+import html
 import io
 import json
 from datetime import datetime, timezone
@@ -232,6 +233,135 @@ class ExportService:
         ]))
         elements.append(mod_table)
 
+        doc.build(elements)
+        buffer.seek(0)
+        return buffer.getvalue()
+
+    @staticmethod
+    def export_identity_json(report: dict[str, Any]) -> str:
+        """Export an Identity Exposure report (with purpose log & leads notice) to JSON."""
+        payload = {
+            "platform": "FootprintHub Identity Exposure",
+            "version": "1.0.0",
+            "exported_at": datetime.now(timezone.utc).isoformat(),
+            "notice": report.get("notice")
+            or "Matches are leads, not proof of identity.",
+            "purpose_log": report.get("audit") or {},
+            "report": report,
+        }
+        return json.dumps(payload, indent=2)
+
+    @staticmethod
+    def export_identity_csv(report: dict[str, Any]) -> str:
+        """Export Identity Exposure findings/matches to CSV including purpose metadata and notice."""
+        output = io.StringIO()
+        writer = csv.writer(output)
+        audit = report.get("audit") or {}
+        notice = report.get("notice") or "Matches are leads, not proof of identity."
+
+        writer.writerow(["Notice", notice])
+        writer.writerow(["Identifier Type", report.get("identifier_type", "unknown")])
+        writer.writerow(["Audit ID", audit.get("audit_id", "")])
+        writer.writerow(["Identifier Hash", audit.get("identifier_hash", "")])
+        writer.writerow(["Declared Purpose", audit.get("purpose", "")])
+        writer.writerow(["Audit Timestamp", audit.get("timestamp", "")])
+        writer.writerow([])
+        writer.writerow(["Record Type", "Platform / Service", "Category / Details", "URL", "Confidence", "Source"])
+
+        for m in report.get("matches", []) or []:
+            conf = m.get("confidence") or {}
+            conf_str = f"{conf.get('level')} ({conf.get('score')})" if isinstance(conf, dict) and conf else str(m.get("status", ""))
+            writer.writerow([
+                "Username Lead",
+                m.get("site", ""),
+                m.get("category", ""),
+                m.get("url", ""),
+                conf_str,
+                "WhatsMyName",
+            ])
+
+        for acc in report.get("linked_accounts", []) or []:
+            writer.writerow([
+                "Linked Account",
+                acc.get("platform", ""),
+                acc.get("username", ""),
+                acc.get("url", ""),
+                acc.get("confidence", ""),
+                acc.get("source", ""),
+            ])
+
+        for br in (report.get("breach_summary") or {}).get("services", []) or []:
+            writer.writerow([
+                "Breach Record",
+                br.get("service", ""),
+                ", ".join(br.get("data_classes") or []),
+                br.get("domain", ""),
+                "Verified",
+                f"Breach date: {br.get('breach_date', '')}",
+            ])
+
+        return output.getvalue()
+
+    @staticmethod
+    def export_identity_pdf(report: dict[str, Any]) -> bytes:
+        """Generate an Identity Exposure PDF report including purpose log and leads disclaimer."""
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=letter, rightMargin=40, leftMargin=40, topMargin=40, bottomMargin=40)
+        styles = getSampleStyleSheet()
+        body_style = ParagraphStyle("IdBody", parent=styles["Normal"], fontSize=9, leading=13, textColor=colors.HexColor("#334155"))
+        h2_style = ParagraphStyle("IdH2", parent=styles["Heading2"], fontSize=13, spaceBefore=12, spaceAfter=6)
+
+        audit = report.get("audit") or {}
+        notice = html.escape(str(report.get("notice") or "Matches are leads, not proof of identity."))
+        purpose = html.escape(str(audit.get("purpose") or "N/A"))
+        id_hash = html.escape(str(audit.get("identifier_hash") or "N/A"))
+        ts = html.escape(str(audit.get("timestamp") or datetime.now(timezone.utc).isoformat()))
+        id_type = html.escape(str(report.get("identifier_type") or "identity").upper())
+
+        elements = [
+            Paragraph("FootprintHub — Identity Exposure Assessment Report", styles["Heading1"]),
+            Paragraph(f"<b>Notice:</b> {notice}", body_style),
+            Spacer(1, 8),
+            Paragraph("Purpose & Audit Log", h2_style),
+            Paragraph(f"Type: <b>{id_type}</b> | Purpose: <b>{purpose}</b><br/>Identifier Hash: {id_hash}<br/>Timestamp: {ts}", body_style),
+            Spacer(1, 10),
+        ]
+
+        rows = [["Type", "Platform / Service", "Confidence / Details", "URL"]]
+        for m in (report.get("matches") or [])[:40]:
+            conf = m.get("confidence") or {}
+            conf_txt = f"{conf.get('level')} ({conf.get('score')})" if isinstance(conf, dict) and conf else str(m.get("status", ""))
+            rows.append([
+                Paragraph("Lead", body_style),
+                Paragraph(html.escape(str(m.get("site", ""))), body_style),
+                Paragraph(html.escape(conf_txt), body_style),
+                Paragraph(html.escape(str(m.get("url", ""))), body_style),
+            ])
+        for acc in (report.get("linked_accounts") or [])[:40]:
+            rows.append([
+                Paragraph("Account", body_style),
+                Paragraph(html.escape(str(acc.get("platform", ""))), body_style),
+                Paragraph(html.escape(str(acc.get("source", ""))), body_style),
+                Paragraph(html.escape(str(acc.get("url", ""))), body_style),
+            ])
+        for br in ((report.get("breach_summary") or {}).get("services") or [])[:40]:
+            rows.append([
+                Paragraph("Breach", body_style),
+                Paragraph(html.escape(str(br.get("service", ""))), body_style),
+                Paragraph(html.escape(", ".join(br.get("data_classes") or [])), body_style),
+                Paragraph(html.escape(str(br.get("breach_date", ""))), body_style),
+            ])
+
+        tbl = Table(rows, colWidths=[60, 120, 170, 170])
+        tbl.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f1f5f9")),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ]))
+        elements.append(tbl)
         doc.build(elements)
         buffer.seek(0)
         return buffer.getvalue()

@@ -7,15 +7,68 @@
 
 import json
 import asyncio
+import logging
+import time
+from typing import Any, Optional
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from fastapi.encoders import jsonable_encoder
 
+logger = logging.getLogger(__name__)
 router = APIRouter(tags=["WebSocket"])
 
 # In-process progress store for local dev mode (no Redis)
 # Maps scan_id -> list of progress dicts
 _progress_store: dict[str, list[dict]] = {}
 _progress_queues: dict[str, asyncio.Queue] = {}
+_identity_queues: dict[str, list[asyncio.Queue]] = {}
+_identity_buffers: dict[str, list[dict]] = {}
+_identity_buffer_ts: dict[str, float] = {}
+_identity_owners: dict[str, str] = {}
+_IDENTITY_TTL_SECONDS = 600.0
+
+
+def _prune_identity_buffers() -> None:
+    now = time.time()
+    stale = [sid for sid, ts in _identity_buffer_ts.items() if (now - ts) > _IDENTITY_TTL_SECONDS]
+    for sid in stale:
+        _identity_buffer_ts.pop(sid, None)
+        _identity_buffers.pop(sid, None)
+        _identity_queues.pop(sid, None)
+        _identity_owners.pop(sid, None)
+
+
+def register_identity_stream(search_id: str, owner_user_id: Optional[str] = None) -> None:
+    """Register an identity investigation stream buffer with optional owner check."""
+    _prune_identity_buffers()
+    _identity_buffers.setdefault(search_id, [])
+    _identity_buffer_ts[search_id] = time.time()
+    if owner_user_id:
+        _identity_owners[search_id] = owner_user_id
+
+
+def get_identity_stream_snapshot(search_id: str) -> Optional[dict[str, Any]]:
+    """Return buffered live events and final report for polling fallback."""
+    _prune_identity_buffers()
+    if search_id not in _identity_buffers and search_id not in _identity_owners:
+        return None
+    events = list(_identity_buffers.get(search_id, []))
+    complete_ev = next((e for e in reversed(events) if e.get("type") == "search_complete"), None)
+    status = "running"
+    report = None
+    error = None
+    if complete_ev:
+        error = complete_ev.get("error")
+        report = complete_ev.get("report")
+        status = "error" if error else "complete"
+    return {
+        "investigation_id": search_id,
+        "owner_user_id": _identity_owners.get(search_id),
+        "status": status,
+        "events": events,
+        "report": report,
+        "error": error,
+    }
 
 
 def get_or_create_queue(scan_id: str) -> asyncio.Queue:
@@ -33,6 +86,70 @@ def push_progress(scan_id: str, data: dict) -> None:
             loop.call_soon_threadsafe(_progress_queues.get(scan_id, asyncio.Queue()).put_nowait, data)
     except Exception:
         pass
+
+
+def push_identity_event(search_id: str, data: dict) -> None:
+    """Buffer and publish a real-time Identity Exposure event to /ws/identity/{search_id}."""
+    _prune_identity_buffers()
+    _identity_buffer_ts[search_id] = time.time()
+    buf = _identity_buffers.setdefault(search_id, [])
+    if len(buf) < 600:
+        buf.append(data)
+    for q in list(_identity_queues.get(search_id, [])):
+        try:
+            q.put_nowait(data)
+        except Exception:
+            pass
+
+
+@router.websocket("/ws/identity/{search_id}")
+async def identity_progress_ws(websocket: WebSocket, search_id: str):
+    """WebSocket endpoint streaming per-site Identity Exposure checks live with reconnect replay."""
+    await websocket.accept()
+    await websocket.send_json({
+        "type": "connected",
+        "search_id": search_id,
+    })
+
+    sub_queue: asyncio.Queue = asyncio.Queue()
+    subs = _identity_queues.setdefault(search_id, [])
+    subs.append(sub_queue)
+    buffered = list(_identity_buffers.get(search_id, []))
+    sent_done = False
+
+    try:
+        for ev in buffered:
+            await websocket.send_text(json.dumps(jsonable_encoder(ev)))
+            if ev.get("type") == "search_complete":
+                sent_done = True
+                break
+
+        while not sent_done:
+            try:
+                ev = await asyncio.wait_for(sub_queue.get(), timeout=2.0)
+                if len(buffered) > 0 and ev in buffered:
+                    continue
+                await websocket.send_text(json.dumps(jsonable_encoder(ev)))
+                if ev.get("type") == "search_complete":
+                    sent_done = True
+                    break
+            except asyncio.TimeoutError:
+                await websocket.send_json({"type": "heartbeat", "search_id": search_id})
+
+        if sent_done:
+            try:
+                await websocket.close(code=1000)
+            except Exception:
+                pass
+    except WebSocketDisconnect:
+        pass
+    except Exception as exc:
+        logger.warning("Identity WS stream error for %s: %s: %s", search_id, type(exc).__name__, exc)
+    finally:
+        if search_id in _identity_queues and sub_queue in _identity_queues[search_id]:
+            _identity_queues[search_id].remove(sub_queue)
+            if not _identity_queues[search_id]:
+                _identity_queues.pop(search_id, None)
 
 
 @router.websocket("/ws/scans/{scan_id}")

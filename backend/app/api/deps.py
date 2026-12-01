@@ -4,6 +4,8 @@
 # FastAPI dependency injection for database sessions, auth, and rate limiting.
 # =============================================================================
 
+import hashlib
+from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import Depends, HTTPException, Request, status
@@ -13,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.rate_limiter import rate_limiter
 from app.core.security import decode_token
+from app.models.api_key import ApiKey
 from app.models.base import get_db_session
 from app.models.user import User
 
@@ -98,3 +101,71 @@ def get_client_ip(request: Request) -> str:
     if forwarded:
         return forwarded.split(",")[0].strip()
     return request.client.host if request.client else "unknown"
+
+
+def _scope_allows(scopes_csv: str, required_scope: str) -> bool:
+    scopes = {s.strip().lower() for s in (scopes_csv or "").split(",") if s.strip()}
+    if "admin" in scopes or "*" in scopes:
+        return True
+    req = required_scope.lower().strip()
+    if req in scopes:
+        return True
+    base = req.split(":", 1)[0]
+    return base in scopes
+
+
+def require_user_or_api_key(required_scope: str = "read"):
+    """
+    Authenticate either via standard JWT Bearer token or a hashed API key
+    (`X-API-Key: fph_live_...` or `Authorization: Bearer fph_live_...`).
+    Enforces scope and per-key rate limits.
+    """
+
+    async def _dependency(
+        request: Request,
+        credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
+        db: AsyncSession = Depends(get_db),
+    ) -> User:
+        raw_api_key = request.headers.get("x-api-key")
+        if not raw_api_key and credentials and credentials.credentials.startswith("fph_"):
+            raw_api_key = credentials.credentials
+
+        if raw_api_key:
+            key_hash = hashlib.sha256(raw_api_key.strip().encode("utf-8")).hexdigest()
+            res = await db.execute(
+                select(ApiKey).where(ApiKey.key_hash == key_hash, ApiKey.is_active == True)  # noqa: E712
+            )
+            key_obj = res.scalar_one_or_none()
+            if not key_obj:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Invalid or revoked API key",
+                )
+            now = datetime.now(timezone.utc)
+            if key_obj.expires_at:
+                exp = key_obj.expires_at.replace(tzinfo=timezone.utc) if key_obj.expires_at.tzinfo is None else key_obj.expires_at
+                if now > exp:
+                    raise HTTPException(
+                        status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail="API key has expired",
+                    )
+            if not _scope_allows(key_obj.scopes, required_scope):
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=f"API key lacks required scope '{required_scope}'",
+                )
+            await rate_limiter.check(f"apikey:{key_obj.id}")
+            key_obj.last_used_at = now
+            user_res = await db.execute(select(User).where(User.id == key_obj.user_id))
+            user = user_res.scalar_one_or_none()
+            if not user or not user.is_active:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="API key owner not found or inactive",
+                )
+            await db.commit()
+            return user
+
+        return await get_current_user(credentials=credentials, db=db)
+
+    return _dependency

@@ -20,6 +20,9 @@ from app.modules.ports_module import PortsModule
 from app.modules.osint_module import OSINTModule
 from app.modules.cloud_module import CloudModule
 from app.modules.reputation_module import ReputationModule
+from app.modules.identity_username_module import IdentityUsernameModule
+from app.modules.identity_enrich_module import IdentityEnrichModule
+from app.modules.identity_email_phone_module import IdentityEmailModule, IdentityPhoneModule
 
 __all__ = [
     "BaseModule",
@@ -38,4 +41,8 @@ __all__ = [
     "OSINTModule",
     "CloudModule",
     "ReputationModule",
+    "IdentityUsernameModule",
+    "IdentityEnrichModule",
+    "IdentityEmailModule",
+    "IdentityPhoneModule",
 ]

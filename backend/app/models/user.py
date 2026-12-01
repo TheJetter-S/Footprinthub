@@ -5,7 +5,7 @@
 import uuid
 from typing import Optional
 
-from sqlalchemy import String, JSON
+from sqlalchemy import Boolean, Integer, String, JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin
@@ -34,6 +34,9 @@ class User(Base, TimestampMixin):
         comment="User-provided API keys, encrypted at rest"
     )
     is_active: Mapped[bool] = mapped_column(default=True)
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    identity_history_enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
+    identity_monthly_quota: Mapped[int] = mapped_column(Integer, default=100, server_default="100")
 
     # Relationships
     scans = relationship("Scan", back_populates="user", lazy="selectin")

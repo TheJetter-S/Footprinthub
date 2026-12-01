@@ -10,6 +10,7 @@ import asyncio
 from datetime import datetime, timezone
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Any, Optional
 
@@ -19,7 +20,11 @@ logger = logging.getLogger(__name__)
 
 CISA_KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 EPSS_API_URL = "https://api.first.org/data/v1/epss"
-CACHE_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "cache"
+CACHE_DIR = (
+    Path("/tmp/footprinthub_cache/cve")
+    if os.environ.get("VERCEL")
+    else Path(__file__).resolve().parent.parent.parent / "data" / "cache"
+)
 KEV_CACHE_FILE = CACHE_DIR / "cisa_kev.json"
 EPSS_CACHE_FILE = CACHE_DIR / "epss_cache.json"
 

@@ -66,7 +66,7 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
       }
     } catch {
       if (response.status >= 500) {
-        errorDetail = 'Backend server is unreachable. Please ensure the FastAPI backend is running on port 8000.'
+        errorDetail = 'Backend service is unreachable. Please try again shortly.'
       }
     }
     throw new ApiError(response.status, errorDetail)
@@ -197,6 +197,247 @@ export const scansApi = {
     const token = localStorage.getItem('access_token')
     return `${API_BASE}/scans/${scanId}/export?format=${format}${token ? `&token=${token}` : ''}`
   },
+}
+
+// ── Identity Exposure API ───────────────────────────────────────────────────
+
+export interface IdentitySiteMatch {
+  site: string
+  category: string
+  status: 'found' | 'not_found' | 'error' | 'excluded_unreliable'
+  url: string
+  http_status?: number
+  elapsed_ms: number
+  reason?: string
+  profile?: NormalizedProfile
+  confidence?: ConfidenceResult
+}
+
+export interface NormalizedProfile {
+  platform: string
+  username: string
+  display_name?: string | null
+  bio?: string | null
+  avatar_url?: string | null
+  followers?: number | null
+  following?: number | null
+  posts?: number | null
+  location?: string | null
+  website?: string | null
+  joined_date?: string | null
+  last_active?: string | null
+  verified?: boolean
+  raw_fields?: Record<string, unknown>
+}
+
+export interface ConfidenceResult {
+  score: number
+  level: 'Low' | 'Medium' | 'High'
+  signals: string[]
+}
+
+export interface IdentityQuotaStatus {
+  month: string
+  used: number
+  limit: number
+  remaining: number
+  reset_at: string
+  history_enabled: boolean
+  is_admin: boolean
+}
+
+export interface IdentityHistoryEntry {
+  id: string
+  identifier_type: string
+  query_hash: string
+  result_count: number
+  save_results: boolean
+  has_saved_payload: boolean
+  created_at: string | null
+}
+
+export const identityApi = {
+  getQuota: () => request<IdentityQuotaStatus>('/identity/quota'),
+
+  precheck: (identifierType: 'email' | 'phone', identifier: string, defaultRegion = 'US') =>
+    request<Record<string, any>>('/identity/precheck', {
+      method: 'POST',
+      body: { identifier_type: identifierType, identifier, default_region: defaultRegion },
+    }),
+
+  requestOtp: (identifierType: 'email' | 'phone', identifier: string, defaultRegion = 'US') =>
+    request<Record<string, any>>('/identity/verify/request', {
+      method: 'POST',
+      body: { identifier_type: identifierType, identifier, default_region: defaultRegion },
+    }),
+
+  confirmOtp: (identifierType: 'email' | 'phone', identifier: string, code: string, defaultRegion = 'US') =>
+    request<{ verified: boolean; verification_token: string; expires_at: string }>('/identity/verify/confirm', {
+      method: 'POST',
+      body: { identifier_type: identifierType, identifier, code, default_region: defaultRegion },
+    }),
+
+  searchUsername: (
+    username: string,
+    purpose: string,
+    opts?: { saveResults?: boolean; sync?: boolean; categories?: string[]; maxSites?: number }
+  ) =>
+    request<{
+      search_id: string
+      username: string
+      status: string
+      ws_url?: string
+      attribution: string
+      notice: string
+      checked_count?: number
+      found_count?: number
+      matches?: IdentitySiteMatch[]
+      all_checks?: IdentitySiteMatch[]
+    }>('/identity/search/username', {
+      method: 'POST',
+      body: {
+        username,
+        purpose,
+        save_results: opts?.saveResults ?? false,
+        sync: opts?.sync ?? false,
+        categories: opts?.categories,
+        max_sites: opts?.maxSites ?? 80,
+      },
+    }),
+
+  searchEmail: (identifier: string, verificationToken: string, purpose: string, saveResults = false) =>
+    request<Record<string, any>>('/identity/search/email', {
+      method: 'POST',
+      body: { identifier, verification_token: verificationToken, purpose, save_results: saveResults },
+    }),
+
+  checkEmailFree: (identifier: string, purpose: string, saveResults = false) =>
+    request<Record<string, any>>('/identity/email/check', {
+      method: 'POST',
+      body: { identifier, purpose, save_results: saveResults },
+    }),
+
+  investigateEmail: (
+    identifier: string,
+    purpose: string,
+    saveResults = false,
+    verificationToken?: string
+  ) =>
+    request<{
+      investigation_id: string
+      identifier_type: string
+      email: string
+      status: string
+      ws_url: string
+      notice: string
+    }>('/identity/email/investigate', {
+      method: 'POST',
+      body: {
+        identifier,
+        purpose,
+        save_results: saveResults,
+        ...(verificationToken ? { verification_token: verificationToken } : {}),
+      },
+    }),
+
+  getPlatformCoverage: () =>
+    request<{
+      total: number
+      enabled: number
+      unavailable: number
+      by_method: Record<string, { total: number; enabled: number; unavailable: number }>
+    }>('/identity/platforms/coverage'),
+
+  getEmailInvestigation: (investigationId: string) =>
+    request<{
+      investigation_id: string
+      status: 'running' | 'complete' | 'error'
+      events: Array<Record<string, any>>
+      report?: Record<string, any> | null
+      error?: string | null
+    }>(`/identity/email/investigate/${encodeURIComponent(investigationId)}`),
+
+  checkPasswordLeak: async (password: string) => {
+    const buf = new TextEncoder().encode(password)
+    const digest = await crypto.subtle.digest('SHA-1', buf)
+    const hex = Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase()
+    return request<{ pwned: boolean; exposure_count: number; sha1_prefix: string; k_anonymity: boolean; source: string }>(
+      '/identity/password/check',
+      {
+        method: 'POST',
+        body: { sha1_prefix: hex.slice(0, 5), sha1_suffix: hex.slice(5) },
+      }
+    )
+  },
+
+  searchPhone: (identifier: string, verificationToken: string, purpose: string, saveResults = false, defaultRegion = 'US') =>
+    request<Record<string, any>>('/identity/search/phone', {
+      method: 'POST',
+      body: {
+        identifier,
+        verification_token: verificationToken,
+        purpose,
+        save_results: saveResults,
+        default_region: defaultRegion,
+      },
+    }),
+
+  requestOptOut: (email: string) =>
+    request<Record<string, any>>('/identity/opt-out/request', {
+      method: 'POST',
+      body: { email },
+    }),
+
+  confirmOptOut: (email: string, code: string, reason?: string) =>
+    request<Record<string, any>>('/identity/opt-out/confirm', {
+      method: 'POST',
+      body: { email, code, reason },
+    }),
+
+  getHistory: () =>
+    request<{ history_enabled: boolean; items: IdentityHistoryEntry[] }>('/identity/history'),
+
+  setHistoryPreference: (enabled: boolean) =>
+    request<{ history_enabled: boolean }>('/identity/history/preference', {
+      method: 'PATCH',
+      body: { enabled },
+    }),
+
+  deleteHistoryItem: (id: string) =>
+    request<{ deleted: boolean }>(`/identity/history/${id}`, { method: 'DELETE' }),
+
+  clearHistory: () =>
+    request<{ cleared: boolean; deleted_count: number }>('/identity/history', { method: 'DELETE' }),
+
+  executePivots: (
+    depth: number,
+    queryCountSoFar: number,
+    purpose: string,
+    pivots: Array<{ identifier_type: 'username' | 'email' | 'phone'; value: string; approved: boolean; verification_token?: string }>,
+    saveResults = false
+  ) =>
+    request<Record<string, any>>('/identity/pivot', {
+      method: 'POST',
+      body: { depth, query_count_so_far: queryCountSoFar, purpose, pivots, save_results: saveResults },
+    }),
+
+  orgDomainChallenge: (domain: string) =>
+    request<Record<string, any>>('/identity/domain/challenge', { method: 'POST', body: { domain } }),
+
+  orgDomainVerify: (domain: string, employeeNoticeConfirmed: boolean) =>
+    request<Record<string, any>>('/identity/domain/verify', {
+      method: 'POST',
+      body: { domain, employee_notice_confirmed: employeeNoticeConfirmed },
+    }),
+
+  orgExposureScan: (domain: string, emails: string[], purpose: string, saveResults = false) =>
+    request<Record<string, any>>('/identity/org/scan', {
+      method: 'POST',
+      body: { domain, emails, purpose, save_results: saveResults },
+    }),
 }
 
 export default request
