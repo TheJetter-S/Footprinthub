@@ -3,6 +3,7 @@
 # =============================================================================
 
 import asyncio
+import os
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -64,6 +65,20 @@ async def create_scan(
     scan_id = scan.id
     domain = body.domain
     profile = body.profile
+
+    if os.environ.get("VERCEL"):
+        # Serverless functions freeze background asyncio tasks after returning;
+        # execute concurrently inline within the request window instead.
+        await _run_scan_concurrent(scan_id, domain, profile, max_module_timeout=18)
+        db.expire_all()
+        scan_res = await db.execute(select(Scan).where(Scan.id == scan_id))
+        completed_scan = scan_res.scalar_one()
+        mod_res = await db.execute(select(ModuleResult).where(ModuleResult.scan_id == scan_id))
+        find_res = await db.execute(select(Finding).where(Finding.scan_id == scan_id))
+        resp = ScanResponse.model_validate(completed_scan)
+        resp.results = [ModuleResultResponse.model_validate(r) for r in mod_res.scalars().all()]
+        resp.findings = [FindingResponse.model_validate(f) for f in find_res.scalars().all()]
+        return resp
 
     # Dispatch in-process concurrent runner immediately
     asyncio.create_task(_run_scan_concurrent(scan_id, domain, profile))
@@ -212,7 +227,12 @@ def get_modules_for_profile(profile: str) -> list[tuple[str, str]]:
 
 # ── Concurrent Scan Runner ────────────────────────────────────────────────────
 
-async def _run_scan_concurrent(scan_id: str, target: str, profile: str) -> None:
+async def _run_scan_concurrent(
+    scan_id: str,
+    target: str,
+    profile: str,
+    max_module_timeout: Optional[int] = None,
+) -> None:
     """
     Run all recon modules CONCURRENTLY and save each result to the DB
     immediately upon completion — enabling live frontend updates.
@@ -284,9 +304,10 @@ async def _run_scan_concurrent(scan_id: str, target: str, profile: str) -> None:
             # Execute with timeout
             try:
                 mod_timeout = getattr(instance, "timeout", 120)
+                eff_timeout = max_module_timeout if max_module_timeout else max(mod_timeout + 30, 150)
                 result = await asyncio.wait_for(
                     instance.execute(target),
-                    timeout=max(mod_timeout + 30, 150),
+                    timeout=eff_timeout,
                 )
             except asyncio.TimeoutError:
                 async with async_session_factory() as session:

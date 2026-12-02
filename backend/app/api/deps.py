@@ -5,6 +5,7 @@
 # =============================================================================
 
 import hashlib
+import os
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -13,8 +14,9 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.core.rate_limiter import rate_limiter
-from app.core.security import decode_token
+from app.core.security import decode_token, hash_password
 from app.models.api_key import ApiKey
 from app.models.base import get_db_session
 from app.models.user import User
@@ -26,6 +28,50 @@ bearer_scheme = HTTPBearer(auto_error=False)
 async def get_db(session: AsyncSession = Depends(get_db_session)) -> AsyncSession:
     """Provide a database session."""
     return session
+
+
+async def resolve_or_rehydrate_user(
+    db: AsyncSession,
+    user_id: str,
+    email: Optional[str] = None,
+) -> Optional[User]:
+    """
+    Look up user by ID; on Vercel with ephemeral /tmp SQLite (no Postgres),
+    rehydrate a cryptographically signed JWT user across serverless instances
+    instead of raising false 401 session-expired errors mid-scan.
+    """
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if user is not None:
+        return user
+
+    if not (os.environ.get("VERCEL") and "sqlite" in settings.DATABASE_URL):
+        return None
+
+    clean_email = (email or "").strip().lower()
+    if clean_email:
+        by_email = await db.execute(select(User).where(User.email == clean_email))
+        existing = by_email.scalar_one_or_none()
+        if existing is not None:
+            return existing
+
+    rehydrated_email = clean_email or f"session-{str(user_id)[:8]}@vercel.local"
+    user = User(
+        id=str(user_id),
+        email=rehydrated_email,
+        hashed_password=hash_password(str(user_id)),
+        full_name="FootprintHub User",
+        is_active=True,
+        is_admin=(rehydrated_email == "admin@footprinthub.com"),
+    )
+    db.add(user)
+    try:
+        await db.flush()
+    except Exception:
+        await db.rollback()
+        retry = await db.execute(select(User).where(User.id == user_id))
+        return retry.scalar_one_or_none()
+    return user
 
 
 async def get_current_user(
@@ -65,8 +111,7 @@ async def get_current_user(
             detail="Invalid token payload",
         )
 
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
+    user = await resolve_or_rehydrate_user(db, str(user_id), email=payload.get("email"))
     if user is None or not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

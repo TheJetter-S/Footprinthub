@@ -60,29 +60,6 @@ class ScanCreateRequest(BaseModel):
 
 # ── Response Schemas ────────────────────────────────────────────────────────
 
-class ScanResponse(BaseModel):
-    """Scan details returned to the client."""
-    id: str
-    domain: str
-    profile: str
-    status: str
-    risk_score: Optional[int]
-    authorization_confirmed: bool
-    created_at: datetime
-    completed_at: Optional[datetime]
-    error_message: Optional[str]
-
-    model_config = {"from_attributes": True}
-
-
-class ScanListResponse(BaseModel):
-    """Paginated list of scans."""
-    scans: list[ScanResponse]
-    total: int
-    page: int
-    per_page: int
-
-
 class ModuleResultResponse(BaseModel):
     """Result from a single module."""
     id: str
@@ -108,6 +85,31 @@ class FindingResponse(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class ScanResponse(BaseModel):
+    """Scan details returned to the client."""
+    id: str
+    domain: str
+    profile: str
+    status: str
+    risk_score: Optional[int]
+    authorization_confirmed: bool
+    created_at: datetime
+    completed_at: Optional[datetime]
+    error_message: Optional[str]
+    results: list[ModuleResultResponse] = Field(default_factory=list)
+    findings: list[FindingResponse] = Field(default_factory=list)
+
+    model_config = {"from_attributes": True}
+
+
+class ScanListResponse(BaseModel):
+    """Paginated list of scans."""
+    scans: list[ScanResponse]
+    total: int
+    page: int
+    per_page: int
 
 
 class ScanProgressMessage(BaseModel):

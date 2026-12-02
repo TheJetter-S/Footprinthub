@@ -138,6 +138,8 @@ export interface ScanResponse {
   created_at: string
   completed_at: string | null
   error_message: string | null
+  results?: ModuleResultResponse[]
+  findings?: FindingResponse[]
 }
 
 export interface ModuleResultResponse {
@@ -328,8 +330,10 @@ export const identityApi = {
       identifier_type: string
       email: string
       status: string
-      ws_url: string
+      ws_url?: string | null
       notice: string
+      duration_seconds?: number
+      report?: Record<string, any>
     }>('/identity/email/investigate', {
       method: 'POST',
       body: {

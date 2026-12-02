@@ -49,7 +49,9 @@ async def lifespan(app: FastAPI):
             )
             admin_user = result.scalar_one_or_none()
             if not admin_user:
+                import uuid as _uuid
                 admin = User(
+                    id=str(_uuid.uuid5(_uuid.NAMESPACE_DNS, "admin@footprinthub.com")),
                     email="admin@footprinthub.com",
                     hashed_password=hash_password("Admin@1234"),
                     full_name="FootprintHub Admin",

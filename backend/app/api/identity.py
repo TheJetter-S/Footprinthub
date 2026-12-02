@@ -3,6 +3,7 @@
 # =============================================================================
 
 import asyncio
+import os
 import uuid
 from typing import Any, Optional
 
@@ -309,10 +310,13 @@ async def search_username_identity(
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
-    mod = IdentityUsernameModule(max_sites=body.max_sites)
+    is_vercel = bool(os.environ.get("VERCEL"))
+    run_sync = body.sync or is_vercel
+    eff_max_sites = min(body.max_sites, 40) if is_vercel else body.max_sites
+    mod = IdentityUsernameModule(max_sites=eff_max_sites)
     search_id = str(uuid.uuid4())
 
-    if body.sync:
+    if run_sync:
         # Enforce guardrails up front before executing external HTTP checks
         audit = await enforce_purpose_quota_and_log(
             db,
@@ -534,6 +538,28 @@ async def start_live_email_investigation(
     )
 
     investigation_id = str(uuid.uuid4())
+
+    if os.environ.get("VERCEL"):
+        import time as _t
+        t0 = _t.perf_counter()
+        mod = IdentityEmailModule()
+        res = await asyncio.wait_for(
+            mod.run(norm_email, verified_ownership=verified),
+            timeout=45.0,
+        )
+        dur = round(_t.perf_counter() - t0, 2)
+        return {
+            "investigation_id": investigation_id,
+            "identifier_type": "email",
+            "email": norm_email,
+            "status": "complete",
+            "ws_url": None,
+            "notice": LEADS_DISCLAIMER,
+            "audit": audit,
+            "duration_seconds": dur,
+            "report": {**res.data, "audit": audit, "duration_seconds": dur},
+        }
+
     register_identity_stream(investigation_id, owner_user_id=current_user.id)
 
     async def _stream_email_runner():

@@ -54,10 +54,20 @@ export default function IdentityResultsView() {
   const [quota, setQuota] = useState<IdentityQuotaStatus | null>(null)
 
   const [streaming, setStreaming] = useState(false)
-  const [results, setResults] = useState<IdentitySiteMatch[]>([])
-  const [checkedCount, setCheckedCount] = useState(0)
-  const [totalCount, setTotalCount] = useState(0)
-  const [excludedSites, setExcludedSites] = useState<string[]>([])
+  const [results, setResults] = useState<IdentitySiteMatch[]>(
+    state?.mode === 'username' && Array.isArray(state?.report?.matches) ? state.report.matches : []
+  )
+  const [checkedCount, setCheckedCount] = useState(
+    state?.mode === 'username' ? Number(state?.report?.checked_count || 0) : 0
+  )
+  const [totalCount, setTotalCount] = useState(
+    state?.mode === 'username' ? Number(state?.report?.checked_count || 0) : 0
+  )
+  const [excludedSites, setExcludedSites] = useState<string[]>(
+    state?.mode === 'username' && Array.isArray(state?.report?.excluded_unreliable_sites)
+      ? state.report.excluded_unreliable_sites
+      : []
+  )
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [attribution, setAttribution] = useState(
     state?.attribution || 'WhatsMyName Project (https://github.com/WebBreacher/WhatsMyName)'

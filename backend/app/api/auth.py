@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_db, get_current_user
+from app.api.deps import get_db, get_current_user, resolve_or_rehydrate_user
 from app.core.security import (
     create_access_token,
     create_refresh_token,
@@ -51,7 +51,7 @@ async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db)):
 
     # Generate tokens
     access_token = create_access_token(user.id, user.email)
-    refresh_token = create_refresh_token(user.id)
+    refresh_token = create_refresh_token(user.id, user.email)
 
     return TokenResponse(
         access_token=access_token,
@@ -81,7 +81,7 @@ async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)):
         )
 
     access_token = create_access_token(user.id, user.email)
-    refresh_token = create_refresh_token(user.id)
+    refresh_token = create_refresh_token(user.id, user.email)
 
     return TokenResponse(
         access_token=access_token,
@@ -100,8 +100,7 @@ async def refresh_token(body: RefreshRequest, db: AsyncSession = Depends(get_db)
         )
 
     user_id = payload.get("sub")
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
+    user = await resolve_or_rehydrate_user(db, str(user_id), email=payload.get("email"))
 
     if not user or not user.is_active:
         raise HTTPException(
@@ -110,7 +109,7 @@ async def refresh_token(body: RefreshRequest, db: AsyncSession = Depends(get_db)
         )
 
     access_token = create_access_token(user.id, user.email)
-    new_refresh_token = create_refresh_token(user.id)
+    new_refresh_token = create_refresh_token(user.id, user.email)
 
     return TokenResponse(
         access_token=access_token,

@@ -3,7 +3,7 @@
 // =============================================================================
 
 import { useState, useEffect } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useLocation } from 'react-router-dom'
 import {
   Globe,
   Shield,
@@ -96,35 +96,43 @@ const SEVERITY_CONFIG: Record<string, { color: string; badge: string; icon: any;
 
 export default function DashboardPage() {
   const { scanId } = useParams<{ scanId: string }>()
-  const [scan, setScan] = useState<ScanResponse | null>(null)
-  const [results, setResults] = useState<ModuleResultResponse[]>([])
-  const [findings, setFindings] = useState<FindingResponse[]>([])
+  const location = useLocation()
+  const initialScan = (location.state as { initialScan?: ScanResponse } | null)?.initialScan
+  const hasMatchingInitial = Boolean(initialScan && initialScan.id === scanId)
+  const [scan, setScan] = useState<ScanResponse | null>(hasMatchingInitial ? initialScan! : null)
+  const [results, setResults] = useState<ModuleResultResponse[]>(
+    hasMatchingInitial && Array.isArray(initialScan?.results) ? initialScan!.results : []
+  )
+  const [findings, setFindings] = useState<FindingResponse[]>(
+    hasMatchingInitial && Array.isArray(initialScan?.findings) ? initialScan!.findings : []
+  )
   const [activeTab, setActiveTab] = useState('overview')
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!hasMatchingInitial)
   const [error, setError] = useState('')
   const [subdomainSearch, setSubdomainSearch] = useState('')
   const [copiedText, setCopiedText] = useState<string | null>(null)
 
   useEffect(() => {
     if (!scanId) return
+    if (hasMatchingInitial && (initialScan?.status === 'completed' || initialScan?.status === 'failed')) {
+      return
+    }
     loadData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scanId])
 
-    // Poll every 2s while the scan is still running; stop once completed/failed
+  useEffect(() => {
+    if (!scanId) return
+    if (scan?.status === 'completed' || scan?.status === 'failed') {
+      return
+    }
     const interval = setInterval(() => {
       loadData(false)
     }, 2000)
 
     return () => clearInterval(interval)
-  }, [scanId])
-
-  // Stop polling once scan is completed or failed
-  useEffect(() => {
-    if (!scan) return
-    if (scan.status === 'completed' || scan.status === 'failed') {
-      // Do one final data fetch to ensure we have everything
-      loadData(false)
-    }
-  }, [scan?.status])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scanId, scan?.status])
 
   const loadData = async (showLoading = true) => {
     if (showLoading && !scan) setLoading(true)
@@ -138,7 +146,9 @@ export default function DashboardPage() {
       setResults(resultsData)
       setFindings(findingsData)
     } catch {
-      setError('Failed to load scan data')
+      if (!scan) {
+        setError('Failed to load scan data')
+      }
     } finally {
       if (showLoading) setLoading(false)
     }

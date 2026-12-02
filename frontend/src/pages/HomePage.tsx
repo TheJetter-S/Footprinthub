@@ -65,7 +65,7 @@ export default function HomePage() {
 
     try {
       const scan = await scansApi.create(cleanDomain, profile, authorized)
-      navigate(`/scan/${scan.id}`)
+      navigate(`/scan/${scan.id}`, { state: { initialScan: scan } })
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message)
@@ -102,12 +102,13 @@ export default function HomePage() {
       navigate('/identity', {
         state: {
           searchId: res.search_id,
-          wsUrl: res.ws_url,
+          wsUrl: res.status === 'completed' ? undefined : res.ws_url,
           mode: 'username',
           identifier: clean,
           purpose: purpose.trim(),
           notice: res.notice,
           attribution: res.attribution,
+          report: res.status === 'completed' ? (res as any) : undefined,
         },
       })
     } catch (err) {
@@ -160,11 +161,12 @@ export default function HomePage() {
       navigate('/identity', {
         state: {
           searchId: res.investigation_id,
-          wsUrl: res.ws_url,
+          wsUrl: res.report ? undefined : (res.ws_url || undefined),
           mode: 'email',
           identifier: res.email || clean,
           purpose: purpose.trim(),
           notice: res.notice,
+          report: res.report,
         },
       })
     } catch (err) {
@@ -201,11 +203,12 @@ export default function HomePage() {
         navigate('/identity', {
           state: {
             searchId: res.investigation_id,
-            wsUrl: res.ws_url,
+            wsUrl: res.report ? undefined : (res.ws_url || undefined),
             mode: 'email',
             identifier: res.email || clean,
             purpose: purpose.trim(),
             notice: res.notice,
+            report: res.report,
           },
         })
         return

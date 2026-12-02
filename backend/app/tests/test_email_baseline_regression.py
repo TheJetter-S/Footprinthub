@@ -240,3 +240,43 @@ async def test_ownership_gate_and_audit_log_preserved():
         os.remove(db_path)
     except OSError:
         pass
+
+
+@pytest.mark.asyncio
+async def test_vercel_sqlite_stateless_jwt_rehydration(tmp_path):
+    """Valid signed JWT issued on Container A must rehydrate cleanly on Container B's ephemeral /tmp SQLite DB."""
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+    from app.api.deps import get_db
+    from app.core.security import create_access_token, create_refresh_token
+    from app.main import app
+    from app.models.base import Base
+
+    db_path = tmp_path / "container_b.db"
+    engine = create_async_engine(f"sqlite+aiosqlite:///{db_path}", echo=False)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_factory = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def override_get_db():
+        async with session_factory() as session:
+            yield session
+            await session.commit()
+
+    app.dependency_overrides[get_db] = override_get_db
+    # Token minted on Container A for a user NOT yet in Container B's /tmp DB
+    access = create_access_token("user-from-container-a", "bob@vercel.test")
+    refresh = create_refresh_token("user-from-container-a", "bob@vercel.test")
+
+    with patch.dict(os.environ, {"VERCEL": "1"}):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            me = await client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {access}"})
+            assert me.status_code == 200
+            assert me.json()["id"] == "user-from-container-a"
+            assert me.json()["email"] == "bob@vercel.test"
+
+            ref = await client.post("/api/v1/auth/refresh", json={"refresh_token": refresh})
+            assert ref.status_code == 200
+            assert "access_token" in ref.json()
+
+    app.dependency_overrides.clear()
+    await engine.dispose()
